@@ -13,14 +13,14 @@ import android.widget.RemoteViews;
 public final class TetherWidget extends AppWidgetProvider {
     @Override
     public void onUpdate(Context c, AppWidgetManager m, int[] ids) {
-        render(c, m, ids, Tether.isOn(), null);
+        render(c, m, ids, Tether.isOn(c), null);
     }
 
     /** Redraws every widget; busy = "Switching on..." / "Switching off..." or null. */
     static void updateAll(Context c, String busy) {
         AppWidgetManager m = AppWidgetManager.getInstance(c);
         int[] ids = m.getAppWidgetIds(new ComponentName(c, TetherWidget.class));
-        render(c, m, ids, Tether.isOn(), busy);
+        render(c, m, ids, Tether.isOn(c), busy);
     }
 
     private static void render(Context c, AppWidgetManager m, int[] ids, boolean on, String busy) {

@@ -40,16 +40,16 @@ public final class ToggleActivity extends Activity {
     }
 
     private void toggle() {
-        boolean turnOn = !Tether.isOn();
+        boolean turnOn = !Tether.isOn(this);
         TetherWidget.updateAll(this, turnOn ? "Switching on..." : "Switching off...");
         new Thread(() -> {
             String err = Tether.set(turnOn);
             // wait until the interface is up / gone (at most 10 s)
             long until = System.currentTimeMillis() + 10000;
-            while (err == null && Tether.isOn() != turnOn && System.currentTimeMillis() < until) {
+            while (err == null && Tether.isOn(this) != turnOn && System.currentTimeMillis() < until) {
                 try { Thread.sleep(500); } catch (InterruptedException ignored) { }
             }
-            boolean now = Tether.isOn();
+            boolean now = Tether.isOn(this);
             handler.post(() -> {
                 TetherWidget.updateAll(this, null);
                 String msg;

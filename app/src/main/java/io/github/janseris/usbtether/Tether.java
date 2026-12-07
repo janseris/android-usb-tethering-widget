@@ -15,6 +15,7 @@ import java.lang.reflect.Method;
 import java.net.Inet4Address;
 import java.net.InetAddress;
 import java.net.NetworkInterface;
+import java.util.ArrayList;
 import java.util.Collections;
 
 import rikka.shizuku.Shizuku;
@@ -22,18 +23,50 @@ import rikka.shizuku.Shizuku;
 final class Tether {
     private Tether() {}
 
-    /** USB tethering is on: Android's USB network interface (rndis0 / ncm0 / usb0) is up with an IPv4 address. */
-    static boolean isOn() {
+    /** USB tethering is on (see {@link #usbTetherInterface}). */
+    static boolean isOn(Context c) {
+        return usbTetherInterface(c) != null;
+    }
+
+    private static boolean usbName(String n) {
+        return n.startsWith("rndis") || n.startsWith("ncm") || n.startsWith("usb");
+    }
+
+    /**
+     * The tethered USB interface, or null. First from Android's own record: the sticky broadcast
+     * "android.net.conn.TETHER_STATE_CHANGED" lists the tethered interfaces ("tetherArray").
+     * Else (no broadcast yet): a USB network interface (rndis / ncm / usb) that is up with an
+     * IPv4 address.
+     */
+    static String usbTetherInterface(Context c) {
         try {
-            for (NetworkInterface ni : Collections.list(NetworkInterface.getNetworkInterfaces())) {
-                String n = ni.getName();
-                if (!(n.startsWith("rndis") || n.startsWith("ncm") || n.startsWith("usb"))) continue;
-                if (!ni.isUp()) continue;
-                for (InetAddress a : Collections.list(ni.getInetAddresses()))
-                    if (a instanceof Inet4Address) return true;
+            Intent i = c.registerReceiver(null, new IntentFilter("android.net.conn.TETHER_STATE_CHANGED"));
+            if (i != null) {
+                ArrayList<String> active = i.getStringArrayListExtra("tetherArray");
+                if (active != null) {
+                    for (String n : active) if (usbName(n)) return n;
+                    return null;                    // the record exists: nothing tethered over USB
+                }
             }
         } catch (Exception ignored) { }
-        return false;
+        try {
+            for (NetworkInterface ni : Collections.list(NetworkInterface.getNetworkInterfaces())) {
+                if (!usbName(ni.getName()) || !ni.isUp()) continue;
+                for (InetAddress a : Collections.list(ni.getInetAddresses()))
+                    if (a instanceof Inet4Address) return ni.getName();
+            }
+        } catch (Exception ignored) { }
+        return null;
+    }
+
+    /** What Android reports as tethered (all kinds), for the window: "rndis0, wlan1" or "none". */
+    static String tetheredSummary(Context c) {
+        try {
+            Intent i = c.registerReceiver(null, new IntentFilter("android.net.conn.TETHER_STATE_CHANGED"));
+            if (i == null) return "no tethering record yet";
+            ArrayList<String> active = i.getStringArrayListExtra("tetherArray");
+            return active == null || active.isEmpty() ? "none" : String.join(", ", active);
+        } catch (Exception e) { return "unknown"; }
     }
 
     /** A USB cable to a computer is connected (from the sticky USB_STATE broadcast). */

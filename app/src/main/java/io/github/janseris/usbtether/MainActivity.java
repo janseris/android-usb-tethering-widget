@@ -110,9 +110,10 @@ public final class MainActivity extends Activity {
     @Override protected void onPause() { super.onPause(); handler.removeCallbacks(ticker); }
 
     private void refresh() {
-        boolean on = Tether.isOn();
-        state.setText("USB tethering: " + (on ? "ON" : "OFF")
-                + (Tether.cableConnected(this) ? "" : "\n(no USB cable to a computer)"));
+        boolean on = Tether.isOn(this);
+        state.setText("USB tethering: " + (on ? "ON (" + Tether.usbTetherInterface(this) + ")" : "OFF")
+                + (Tether.cableConnected(this) ? "" : "\n(no USB cable to a computer)")
+                + "\nTethered now: " + Tether.tetheredSummary(this));
         boolean running = Tether.shizukuRunning();
         boolean ready = Tether.shizukuReady();
         shizuku.setText(!running ? "Shizuku is not running: the widget opens the tethering settings."

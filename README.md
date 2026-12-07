@@ -3,7 +3,7 @@
 A 1x1 home-screen widget that shows whether the phone's **USB tethering** is **ON** (blue) or
 **OFF** (grey), and switches it with one tap. Small (45 KB), no ads, no internet access of its own.
 
-**Download:** [`release/USBTether-1.0.1.apk`](release/USBTether-1.0.1.apk)
+**Download:** [`release/USBTether-1.0.2.apk`](release/USBTether-1.0.2.apk)
 
 ## How the tap works
 
@@ -17,13 +17,16 @@ system apps (and the USB debugging shell) have. So:
   cable is connected.
 - **Without Shizuku** a tap opens Android's tethering screen, where you flip the switch yourself.
 
-The ON / OFF state comes from Android's USB network interface (`rndis0` / `ncm0` / `usb0` up with an
-IPv4 address). The widget redraws after its own taps, while the app's window is open, and every
+The ON / OFF state comes from Android's own record of what is tethered (the sticky broadcast
+`android.net.conn.TETHER_STATE_CHANGED`, its list of tethered interfaces), or, before there is one,
+from a USB network interface (`rndis` / `ncm` / `usb`) that is up with an IPv4 address. (1.0 and 1.0.1
+looked only at the interfaces, which Android 11+ hides from apps: the widget said OFF while USB
+tethering was on.) The app's window shows what Android reports as tethered. The widget redraws after its own taps, while the app's window is open, and every
 30 minutes (so a switch made in the settings shows up there late).
 
 ## Install
 
-1. `adb install -r USBTether-1.0.1.apk` (or copy the APK to the phone and open it).
+1. `adb install -r USBTether-1.0.2.apk` (or copy the APK to the phone and open it).
 2. Long-press the home screen > **Widgets** > **USB Tether**, drag it out.
 3. For the one-tap switch, Shizuku:
    - install Shizuku from Google Play and open it;
@@ -52,7 +55,7 @@ Uses Shizuku's API library (`dev.rikka.shizuku:api` / `provider` 13.1.5, Apache 
 
 ## Status
 
-1.0.1. Built and checked with lint; **not yet tested on a phone**.
+1.0.2. Installed on a Motorola; reading the state fixed in 1.0.2, switching not yet confirmed.
 
 Made in the [gnubox-s80](https://github.com/janseris/gnubox-s80) project (internet for the Nokia
 9300 over Bluetooth), where it started.
